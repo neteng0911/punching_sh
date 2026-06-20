@@ -55,11 +55,12 @@ def extract_properties(df2):
 
 # calculate geometric properties of slab
 def slab_properties(h_slab, c, bar_diam, Asx, Asy, fck):
-    d = h_slab - c - bar_diam / 2
+    d = h_slab - c - bar_diam *3/2
     rx = Asx*0.001/(1*d) # reinforcement ratio in x direction
     ry = Asy*0.001/(1*d) # reinforcement ratio in y direction
     ri = min (0.02, math.sqrt(rx*ry))
     fcd = 0.85 * fck / 1.5 # design compressive strength of concrete
+    print (d)
 
     
     return d, rx, ry, ri, fcd
@@ -102,17 +103,18 @@ def geometric_properties(c1, c2, d, pos):
 
     u0col = 2*(c1 + c2)
     crit_perim = 2*d
-
+    print(f" k: {k}, W1: {W1}, W: {W}, u1: {u1}, Acont: {Acont}, u0col: {u0col}, crit_perim: {crit_perim}")
+    
     return k, W1, W, u1, Acont, u0col, crit_perim
 
     
 # calculate β for Vrdmax check β=1+ΚxMed/Ved x u1/W1 and Vrdc
-def beta(Med, Ved, u1, W1, pos,fck, W, d, k):
+def beta(Med, Ved, u1, W1, pos,fck, W, d, k, My, Mz):
     beta_vrdmax = 1 + k * Med / Ved * u1 / W1
     
 
     beta_vrdc = min( 1 + k * Med / Ved * u1 / W, 0.035*k**1.5*fck**0.5)
-
+    print (f"Mz: {Mz}, My: {My}, Med: {Med}, beta_vrdmax: {beta_vrdmax}, beta_vrdc: {beta_vrdc}")
     return beta_vrdmax, beta_vrdc
 
 # calculate Ved and add it to the dataframe
@@ -197,7 +199,9 @@ for name, df_sub in groups.items():
         df2["fck"].iloc[0],
         df_sub["W"].iloc[0],
         d,
-        k
+        k,
+        df_sub["My (kNm)"].iloc[0],
+        df_sub["Mz (kNm)"].iloc[0]
     )
         
  # add them as columns
